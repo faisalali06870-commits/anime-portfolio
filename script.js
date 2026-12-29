@@ -382,28 +382,39 @@
         const CALLMEBOT_API_KEY = ""; // Enter CallMeBot WhatsApp API Key (Free)
         const WEB3FORMS_ACCESS_KEY = ""; // Enter Web3Forms Gmail Key (Free) 
 
-        function triggerResumeDownload() {
+        function triggerResumeDownload(event) {
+            if (event) event.preventDefault();
             initAudioContext();
             playSciFiClick();
-            const btn = document.querySelector(".hero-btn-action.primary");
-            if (btn) {
-                const orig = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Preparing CV...</span>';
-                
-                setTimeout(() => {
-                    btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Downloaded! ✓</span>';
-                    
-                    // Trigger actual download of Faisal_Ali_Resume.pdf
-                    const link = document.createElement("a");
-                    link.href = "./Faisal_Ali_Resume.pdf";
-                    link.download = "Faisal_Ali_Resume.pdf";
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
+            const btn = (event && event.currentTarget) || document.querySelector(".hero-btn-action.primary");
+            const isHeroBtn = btn && btn.classList.contains("hero-btn-action");
+            const orig = btn ? btn.innerHTML : "";
 
-                    setTimeout(() => { btn.innerHTML = orig; }, 2400);
-                }, 600);
+            if (btn) {
+                btn.innerHTML = isHeroBtn
+                    ? '<i class="fa-solid fa-spinner fa-spin"></i> <span>Preparing CV...</span>'
+                    : '<i class="fa-solid fa-spinner fa-spin"></i>';
             }
+
+            setTimeout(() => {
+                if (btn) {
+                    btn.innerHTML = isHeroBtn
+                        ? '<i class="fa-solid fa-check"></i> <span>Downloaded! ✓</span>'
+                        : '<i class="fa-solid fa-check"></i>';
+                }
+
+                // Trigger actual download of Faisal_Ali_Resume.pdf (cache-busted)
+                const link = document.createElement("a");
+                link.href = "./Faisal_Ali_Resume.pdf?v=2";
+                link.download = "Faisal_Ali_Resume.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                if (btn) {
+                    setTimeout(() => { btn.innerHTML = orig; }, 2400);
+                }
+            }, 600);
         }
 
         function copyEmail(email) {
